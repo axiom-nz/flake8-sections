@@ -1,0 +1,44 @@
+[project]
+name = "flake8-sections"
+version = "0.1.0"
+description = "flake8 plugin that checks blank lines between the logical sections of a function body"
+readme = "README.md"
+authors = [
+    { name = "axiom-nz", email = "2497193+axiom-nz@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "flake8>=7.5.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[project.entry-points."flake8.extension"]
+SEC = "flake8_sections:Checker"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+extend-select = ["S", "PTH", "T20", "RET", "PT", "N", "B904"]
+external = ["SEC"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["flake8.*"]
+ignore_missing_imports = true

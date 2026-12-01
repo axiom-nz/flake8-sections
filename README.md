@@ -1,0 +1,43 @@
+# flake8-sections
+
+A flake8 plugin that checks the blank lines between the logical sections of a function body.
+It only looks inside functions; module and class level spacing is left to ruff's E30x rules.
+
+| Code | Finds |
+|---|---|
+| SEC101 | No blank line before a compound statement (`if`, `for`, `while`, `with`, `try`, `match`, nested `def`/`class`). Exempt when the previous statement assigns a name the statement uses anywhere (`first = ...` over `if not first:`, `acc = 0` over `for`). |
+| SEC102 | No blank line after a compound block. Covers consecutive `if`s and a `return` after a block. |
+| SEC103 | No blank line before `return`, unless it opens its block or the block is two statements (`print(...)` then `return 7`). `x = ...` then `return x` is still flagged. |
+| SEC201 | A run of more than `--max-section-lines` (default 9) non-blank lines of two or more simple statements. A multi-line string counts as one line. A single long statement, the docstring and a `self.x = ...` init list are exempt. |
+| SEC301 | A blank line between `def` and the first statement. |
+
+Consecutive `assert`s and other simple statements are only limited by SEC201.
+
+## Use alongside ruff
+
+Select only `SEC`, so flake8's own pycodestyle and pyflakes checks don't duplicate ruff:
+
+```bash
+uv run --with ~/git/flake8-sections flake8 --require-plugins flake8-sections --select=SEC src tests
+```
+
+pre-commit:
+
+```yaml
+- repo: local
+  hooks:
+    - id: flake8-sections
+      name: flake8-sections
+      entry: flake8 --require-plugins flake8-sections --select=SEC
+      language: python
+      types: [python]
+      additional_dependencies: ["flake8-sections @ git+https://github.com/axiom-nz/flake8-sections"]
+```
+
+Add `external = ["SEC"]` under `[tool.ruff.lint]` so RUF102 (preview) accepts `# noqa: SEC102` comments. Without `--require-plugins`, flake8 exits 0 when the plugin is missing.
+
+## Develop
+
+```bash
+uv run pytest && uv run ruff check && uv run mypy && uv run flake8 --select=SEC src tests
+```

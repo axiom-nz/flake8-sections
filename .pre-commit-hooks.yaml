@@ -1,0 +1,5 @@
+- id: flake8-sections
+  name: flake8-sections
+  entry: flake8 --require-plugins flake8-sections --select=SEC
+  language: python
+  types: [python]
