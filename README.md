@@ -13,12 +13,18 @@ It only looks inside functions; module and class level spacing is left to ruff's
 
 Consecutive `assert`s and other simple statements are only limited by SEC201.
 
+## Install
+
+```bash
+pip install flake8-sections
+```
+
 ## Use alongside ruff
 
 Select only `SEC`, so flake8's own pycodestyle and pyflakes checks don't duplicate ruff:
 
 ```bash
-uv run --with ~/git/flake8-sections flake8 --require-plugins flake8-sections --select=SEC src tests
+uvx --with flake8-sections flake8 --require-plugins flake8-sections --select=SEC src tests
 ```
 
 pre-commit:
@@ -31,7 +37,7 @@ pre-commit:
       entry: flake8 --require-plugins flake8-sections --select=SEC
       language: python
       types: [python]
-      additional_dependencies: ["flake8-sections @ git+https://github.com/axiom-nz/flake8-sections"]
+      additional_dependencies: [flake8-sections]
 ```
 
 Add `external = ["SEC"]` under `[tool.ruff.lint]` so RUF102 (preview) accepts `# noqa: SEC102` comments. Without `--require-plugins`, flake8 exits 0 when the plugin is missing.
