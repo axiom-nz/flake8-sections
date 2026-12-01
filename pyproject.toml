@@ -9,6 +9,7 @@ authors = [
     { name = "axiom-nz", email = "2497193+axiom-nz@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
+keywords = ["flake8", "flake8-plugin", "linter", "pep8", "blank-lines", "readability"]
 dependencies = [
     "flake8>=7.5.0",
 ]
@@ -16,14 +17,21 @@ classifiers = [
     "Framework :: Flake8",
     "Environment :: Console",
     "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Software Development :: Quality Assurance",
 ]
 
 [project.urls]
 Repository = "https://github.com/axiom-nz/flake8-sections"
+Issues = "https://github.com/axiom-nz/flake8-sections/issues"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
