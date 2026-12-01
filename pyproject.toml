@@ -3,6 +3,8 @@ name = "flake8-sections"
 version = "0.1.0"
 description = "flake8 plugin that checks blank lines between the logical sections of a function body"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "axiom-nz", email = "2497193+axiom-nz@users.noreply.github.com" }
 ]
