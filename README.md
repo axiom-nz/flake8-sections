@@ -47,3 +47,7 @@ Add `external = ["SEC"]` under `[tool.ruff.lint]` so RUF102 (preview) accepts `#
 ```bash
 uv run pytest && uv run ruff check && uv run mypy && uv run flake8 --select=SEC src tests
 ```
+
+## Release
+
+Bump the version in a PR with `uv version --bump patch` (or `minor`/`major`). Merging it to `main` tests, publishes to PyPI, and tags the GitHub release.
