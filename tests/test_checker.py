@@ -3,7 +3,7 @@ import textwrap
 
 import pytest
 
-from flake8_sections import Checker
+from flake8_sections.checker import Checker
 
 
 def findings(source: str, max_section_lines: int = 9) -> list[tuple[int, str]]:
