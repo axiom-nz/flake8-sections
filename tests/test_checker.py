@@ -409,6 +409,50 @@ def test_code_lines_around_a_multi_line_string_still_count() -> None:
     assert findings(source) == [(2, "SCT201")]
 
 
+def test_a_wrapped_call_after_a_short_assignment_counts_as_one_line() -> None:
+    source = """
+        def summarise(client, client_invoices, today, summaries):
+            oldest_due = min(invoice.due for invoice in client_invoices)
+            summaries.append(
+                {
+                    "client": client,
+                    "count": len(client_invoices),
+                    "total_cents": sum(i.amount_cents for i in client_invoices),
+                    "oldest_due": oldest_due,
+                    "days_overdue": (today - oldest_due).days,
+                }
+            )
+    """
+
+    assert findings(source) == []
+
+
+def test_ten_one_line_statements_after_wrapped_ones_still_flag() -> None:
+    wrapped = "    a = f(\n        1,\n        2,\n    )\n    b = g(\n        3,\n    )\n"
+    ones = "\n".join(f"    v{n} = {n}" for n in range(8))
+
+    assert findings(f"def f():\n{wrapped}{ones}\n") == [(2, "SCT201")]
+
+
+def test_wrapped_statements_count_one_line_each() -> None:
+    wrapped = "    a = f(\n        1,\n        2,\n    )\n    b = g(\n        3,\n    )\n"
+    ones = "\n".join(f"    v{n} = {n}" for n in range(7))
+
+    assert findings(f"def f():\n{wrapped}{ones}\n") == []
+
+
+def test_backslash_continuation_counts_as_one_line() -> None:
+    ones = "\n".join(f"    v{n} = {n}" for n in range(8))
+
+    assert findings(f"def f():\n{ones}\n    total = 1 + \\\n        2 + \\\n        3\n") == []
+
+
+def test_comment_lines_between_statements_still_count() -> None:
+    lines = "\n".join(f"    # note {n}\n    v{n} = {n}" for n in range(6))
+
+    assert findings(f"def f():\n{lines}\n") == [(3, "SCT201")]
+
+
 def sec401(source: str) -> list[int]:
     return [line for line, code in findings(source) if code == "SCT401"]
 
