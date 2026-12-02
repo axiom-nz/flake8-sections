@@ -1,6 +1,6 @@
 [project]
 name = "flake8-sections"
-version = "0.1.0"
+version = "0.2.0"
 description = "flake8 plugin that checks blank lines between the logical sections of a function body"
 readme = "README.md"
 license = "MIT"
@@ -45,14 +45,14 @@ dev = [
 ]
 
 [project.entry-points."flake8.extension"]
-SEC = "flake8_sections.checker:Checker"
+SCT = "flake8_sections.checker:Checker"
 
 [tool.ruff]
 line-length = 120
 
 [tool.ruff.lint]
 extend-select = ["S", "PTH", "T20", "RET", "PT", "N", "B904"]
-external = ["SEC"]
+external = ["SCT"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
