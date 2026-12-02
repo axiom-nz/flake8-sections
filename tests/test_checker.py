@@ -407,3 +407,101 @@ def test_code_lines_around_a_multi_line_string_still_count() -> None:
     source = f'def f():\n{lines}\n    text = """\n    a\n    b\n    """\n    print(text)\n'
 
     assert findings(source) == [(2, "SEC201")]
+
+
+def sec401(source: str) -> list[int]:
+    return [line for line, code in findings(source) if code == "SEC401"]
+
+
+def test_helper_returning_parallel_finding_lists_is_flagged() -> None:
+    source = """
+        def zip_findings(v):
+            fail, check = [], []
+
+            if not v["zip"]:
+                return ["no data zip"], [], []
+
+            if v["delta"] is None:
+                check.append("baseline is 0 B")
+
+            hollow = ["tiny zip"] if v["zip"] < 1024 else []
+
+            return fail, hollow, check
+    """
+
+    assert sec401(source) == [1]
+
+
+def test_conditional_needs_a_list_on_both_sides() -> None:
+    source = """
+        def f(v):
+            hollow = ["tiny zip"] if v else None
+
+            return [], hollow
+    """
+
+    assert sec401(source) == []
+
+
+@pytest.mark.parametrize(
+    "returns",
+    [
+        'return "reject", errors',
+        'return "orders", errors, warnings',
+        "return errors, {}",
+        "return errors,",
+        "return a, b",
+        "return [errors, warnings]",
+    ],
+)
+def test_tuples_not_made_only_of_lists_are_not_flagged(returns: str) -> None:
+    source = f"""
+        def f(a, b):
+            errors = []
+            warnings = []
+
+            {returns}
+    """
+
+    assert sec401(source) == []
+
+
+def test_function_is_not_flagged_when_one_return_is_not_parallel_lists() -> None:
+    source = """
+        def f(rows):
+            if not rows:
+                return summary(rows)
+
+            return [r for r in rows if r], [r for r in rows if not r]
+    """
+
+    assert sec401(source) == []
+
+
+def test_none_returns_are_ignored() -> None:
+    source = """
+        def f(rows):
+            if rows is None:
+                return None
+
+            if not rows:
+                return
+
+            kept: list[str] = []
+
+            return kept, list(rows)
+    """
+
+    assert sec401(source) == [1]
+
+
+def test_nested_function_is_judged_on_its_own_returns() -> None:
+    source = """
+        def outer(rows):
+            def split(row):
+                return [row], []
+
+            print([split(r) for r in rows])
+    """
+
+    assert sec401(source) == [2]

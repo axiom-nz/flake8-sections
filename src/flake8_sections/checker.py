@@ -9,7 +9,18 @@ from typing import ClassVar
 
 from flake8.options.manager import OptionManager
 
-from flake8_sections.nodes import COMPOUND, FUNCTION, KINDS, blocks, end, feeds, is_attribute_init, is_docstring, start
+from flake8_sections.nodes import (
+    COMPOUND,
+    FUNCTION,
+    KINDS,
+    blocks,
+    end,
+    feeds,
+    is_attribute_init,
+    is_docstring,
+    returns_parallel_lists,
+    start,
+)
 
 DEFAULT_MAX_SECTION_LINES = 9
 
@@ -18,6 +29,7 @@ SEC102 = "SEC102 missing blank line after {kind} block on line {line}"
 SEC103 = "SEC103 missing blank line before return"
 SEC201 = "SEC201 {count} lines without a blank line; split into sections (max {limit})"
 SEC301 = "SEC301 blank line after def"
+SEC401 = "SEC401 returns a tuple of parallel lists; keep the lists in the caller or return a dataclass"
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +73,9 @@ class Checker:
         return any(self._blank(n) for n in range(first, last + 1))
 
     def _check_function(self, func: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[Finding]:
+        if returns_parallel_lists(func):
+            yield Finding(func.lineno, func.col_offset, SEC401)
+
         first = func.body[0]
         above = start(first) - 1
         while above > func.lineno and (self._blank(above) or self.lines[above - 1].lstrip().startswith("#")):

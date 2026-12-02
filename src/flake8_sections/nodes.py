@@ -66,6 +66,67 @@ def feeds(prev: ast.stmt, nxt: ast.stmt) -> bool:
     return bool(assigned_names(prev) & used)
 
 
+def own_nodes(func: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[ast.AST]:
+    pending: list[ast.AST] = list(func.body)
+
+    while pending:
+        node = pending.pop()
+        yield node
+
+        if not isinstance(node, (*FUNCTION, ast.ClassDef, ast.Lambda)):
+            pending.extend(ast.iter_child_nodes(node))
+
+
+def _is_list_value(node: ast.expr) -> bool:
+    if isinstance(node, ast.IfExp):
+        return _is_list_value(node.body) and _is_list_value(node.orelse)
+
+    is_list_call = isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "list"
+
+    return isinstance(node, ast.List | ast.ListComp) or is_list_call
+
+
+def list_names(func: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
+    names: set[str] = set()
+
+    for node in own_nodes(func):
+        if isinstance(node, ast.Assign):
+            pairs = _target_values(node.targets, node.value)
+        elif isinstance(node, ast.AnnAssign) and node.value:
+            pairs = _target_values([node.target], node.value)
+        else:
+            continue
+
+        names |= {name for name, value in pairs if _is_list_value(value)}
+
+    return names
+
+
+def _target_values(targets: list[ast.expr], value: ast.expr) -> Iterator[tuple[str, ast.expr]]:
+    for target in targets:
+        if isinstance(target, ast.Name):
+            yield target.id, value
+        elif isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple) and len(target.elts) == len(value.elts):
+            yield from ((t.id, v) for t, v in zip(target.elts, value.elts, strict=True) if isinstance(t, ast.Name))
+
+
+def _is_parallel_lists(value: ast.expr, lists: set[str]) -> bool:
+    items = value.elts if isinstance(value, ast.Tuple) else []
+
+    return len(items) >= 2 and all(_is_list_value(e) or (isinstance(e, ast.Name) and e.id in lists) for e in items)
+
+
+def returns_parallel_lists(func: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    lists = list_names(func)
+    values = [
+        n.value
+        for n in own_nodes(func)
+        if isinstance(n, ast.Return) and n.value and not (isinstance(n.value, ast.Constant) and n.value.value is None)
+    ]
+
+    return bool(values) and all(_is_parallel_lists(v, lists) for v in values)
+
+
 def is_docstring(stmt: ast.stmt) -> bool:
     return isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str)
 

@@ -10,6 +10,7 @@ It only looks inside functions; module and class level spacing is left to ruff's
 | SEC103 | No blank line before `return`, unless it opens its block or the block is two statements (`print(...)` then `return 7`). `x = ...` then `return x` is still flagged. |
 | SEC201 | A run of more than `--max-section-lines` (default 9) non-blank lines of two or more simple statements. A multi-line string counts as one line. A single long statement, the docstring and a `self.x = ...` init list are exempt. |
 | SEC301 | A blank line between `def` and the first statement. |
+| SEC401 | A function whose every `return` is a tuple made only of lists, such as `return fail, [], check`. These are parallel lists the caller has to merge back together; keep the lists in the caller, or return a dataclass. A list is a `[...]` literal, a list comprehension, `list(...)`, either side of a conditional that are both lists, or a name the function assigned one of these to. `return None` and bare `return` are ignored. |
 
 Consecutive `assert`s and other simple statements are only limited by SEC201.
 
