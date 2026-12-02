@@ -137,15 +137,8 @@ class Checker:
         if len(run) < 2 or is_attribute_init(run):
             return None
 
-        inside_strings = {
-            n
-            for stmt in run
-            for node in ast.walk(stmt)
-            if isinstance(node, ast.Constant | ast.JoinedStr) and node.end_lineno and node.end_lineno > node.lineno
-            for n in range(node.lineno + 1, node.end_lineno + 1)
-        }
-        lines = range(run[0].lineno, end(run[-1]) + 1)
-        count = sum(not self._blank(n) and n not in inside_strings for n in lines)
+        continuation = {n for stmt in run for n in range(stmt.lineno + 1, end(stmt) + 1)}
+        count = end(run[-1]) - run[0].lineno + 1 - len(continuation)
 
         if count <= self.max_section_lines:
             return None
