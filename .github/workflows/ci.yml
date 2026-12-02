@@ -31,4 +31,4 @@ jobs:
       - run: uv run ruff check
       - run: uv run mypy
       - run: uv run pytest
-      - run: uv run flake8 --require-plugins flake8-sections --select=SEC src tests
+      - run: uv run flake8 --require-plugins flake8-sections --select=SCT src tests

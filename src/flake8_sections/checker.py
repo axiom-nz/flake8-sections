@@ -24,12 +24,12 @@ from flake8_sections.nodes import (
 
 DEFAULT_MAX_SECTION_LINES = 9
 
-SEC101 = "SEC101 missing blank line before {kind} statement"
-SEC102 = "SEC102 missing blank line after {kind} block on line {line}"
-SEC103 = "SEC103 missing blank line before return"
-SEC201 = "SEC201 {count} lines without a blank line; split into sections (max {limit})"
-SEC301 = "SEC301 blank line after def"
-SEC401 = "SEC401 returns a tuple of parallel lists; keep the lists in the caller or return a dataclass"
+SCT101 = "SCT101 missing blank line before {kind} statement"
+SCT102 = "SCT102 missing blank line after {kind} block on line {line}"
+SCT103 = "SCT103 missing blank line before return"
+SCT201 = "SCT201 {count} lines without a blank line; split into sections (max {limit})"
+SCT301 = "SCT301 blank line after def"
+SCT401 = "SCT401 returns a tuple of parallel lists; keep the lists in the caller or return a dataclass"
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,13 +74,13 @@ class Checker:
 
     def _check_function(self, func: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[Finding]:
         if returns_parallel_lists(func):
-            yield Finding(func.lineno, func.col_offset, SEC401)
+            yield Finding(func.lineno, func.col_offset, SCT401)
 
         first = func.body[0]
         above = start(first) - 1
         while above > func.lineno and (self._blank(above) or self.lines[above - 1].lstrip().startswith("#")):
             if self._blank(above):
-                yield Finding(start(first), first.col_offset, SEC301)
+                yield Finding(start(first), first.col_offset, SCT301)
                 break
 
             above -= 1
@@ -104,13 +104,13 @@ class Checker:
 
     def _check_gap(self, prev: ast.stmt, nxt: ast.stmt, *, pair_only: bool) -> Finding | None:
         if isinstance(prev, COMPOUND):
-            return Finding(start(nxt), nxt.col_offset, SEC102.format(kind=KINDS[type(prev)], line=prev.lineno))
+            return Finding(start(nxt), nxt.col_offset, SCT102.format(kind=KINDS[type(prev)], line=prev.lineno))
 
         if isinstance(nxt, COMPOUND) and not feeds(prev, nxt):
-            return Finding(start(nxt), nxt.col_offset, SEC101.format(kind=KINDS[type(nxt)]))
+            return Finding(start(nxt), nxt.col_offset, SCT101.format(kind=KINDS[type(nxt)]))
 
         if isinstance(nxt, ast.Return) and (feeds(prev, nxt) or not pair_only):
-            return Finding(nxt.lineno, nxt.col_offset, SEC103)
+            return Finding(nxt.lineno, nxt.col_offset, SCT103)
 
         return None
 
@@ -150,4 +150,4 @@ class Checker:
         if count <= self.max_section_lines:
             return None
 
-        return Finding(run[0].lineno, run[0].col_offset, SEC201.format(count=count, limit=self.max_section_lines))
+        return Finding(run[0].lineno, run[0].col_offset, SCT201.format(count=count, limit=self.max_section_lines))
